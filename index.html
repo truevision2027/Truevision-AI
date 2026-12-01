@@ -1,1 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrueVision AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#17233d}
+header{background:#12234b;color:white;padding:22px;text-align:center;font-size:26px;font-weight:bold}
+header span{color:#55dce5}
+main{max-width:900px;margin:30px auto;padding:20px}
+.card{background:white;padding:25px;border-radius:15px;box-shadow:0 5px 20px #0001;margin-bottom:20px}
+h1,h2{text-align:center}
+.upload{border:2px dashed #315efb;padding:35px;text-align:center;border-radius:12px;cursor:pointer}
+input{display:none}
+button{background:#315efb;color:white;border:0;padding:13px 22px;border-radius:9px;cursor:pointer;margin:10px}
+button:disabled{opacity:.5}
+img,video{max-width:100%;max-height:300px;display:block;margin:15px auto}
+#result{padding:15px;background:#eef3ff;border-radius:10px;line-height:1.6}
+.note{background:#fff3d9;padding:12px;border-radius:9px;font-size:13px}
+</style>
+</head>
+<body>
 
+<header>TrueVision <span>AI</span></header>
+
+<main>
+<div class="card">
+<h1>Deepfake Detection System</h1>
+<p style="text-align:center">Upload an image or video for media analysis.</p>
+
+<label class="upload" for="media">
+📁<br><br>
+<b>Choose Image or Video</b>
+<br><small>Click to upload your media</small>
+</label>
+
+<input type="file" id="media" accept="image/*,video/*">
+
+<div id="preview"></div>
+
+<button id="analyse" disabled>Analyse Media</button>
+<button id="clear">Clear</button>
+</div>
+
+<div class="card">
+<h2>Analysis Report</h2>
+<div id="result">No media selected.</div>
+<button id="download" disabled>Download Report</button>
+</div>
+
+<div class="note">
+<b>Prototype notice:</b> This version demonstrates media upload, preview and report generation. A trained AI deepfake detection model is not connected. Results are therefore marked inconclusive.
+</div>
+</main>
+
+<script>
+const media=document.getElementById("media");
+const preview=document.getElementById("preview");
+const result=document.getElementById("result");
+const analyse=document.getElementById("analyse");
+const download=document.getElementById("download");
+
+let selectedFile=null;
+let report="";
+
+media.addEventListener("change",function(){
+selectedFile=this.files[0];
+preview.innerHTML="";
+download.disabled=true;
+
+if(!selectedFile)return;
+
+const url=URL.createObjectURL(selectedFile);
+let element;
+
+if(selectedFile.type.startsWith("image/")){
+element=document.createElement("img");
+element.src=url;
+}
+else if(selectedFile.type.startsWith("video/")){
+element=document.createElement("video");
+element.src=url;
+element.controls=true;
+}
+else{
+preview.textContent="Unsupported file type.";
+return;
+}
+
+preview.appendChild(element);
+analyse.disabled=false;
+result.textContent="Media uploaded successfully. Click Analyse Media.";
+});
+
+analyse.addEventListener("click",function(){
+if(!selectedFile)return;
+
+const type=selectedFile.type.startsWith("video/")?"Video":"Image";
+
+report=
+"TRUEVISION AI ANALYSIS REPORT\n"+
+"File: "+selectedFile.name+"\n"+
+"Media Type: "+type+"\n"+
+"Result: INCONCLUSIVE\n"+
+"Status: AI MODEL NOT CONNECTED\n"+
+"This prototype does not contain a trained deepfake detection model. It cannot determine whether the media is real or fake.\n";
+
+result.innerHTML=
+"<h3>Analysis Completed</h3>"+
+"<b>Media Type:</b> "+type+"<br>"+
+"<b>File:</b> "+escapeHTML(selectedFile.name)+"<br>"+
+"<b>Detection Status:</b> INCONCLUSIVE<br><br>"+
+"No trained AI model is connected. Genuine deepfake detection requires an AI model.";
+
+download.disabled=false;
+});
+
+download.addEventListener("click",function(){
+const blob=new Blob([report],{type:"text/plain"});
+const link=document.createElement("a");
+link.href=URL.createObjectURL(blob);
+link.download="TrueVision_AI_Report.txt";
+link.click();
+URL.revokeObjectURL(link.href);
+});
+
+document.getElementById("clear").addEventListener("click",function(){
+media.value="";
+preview.innerHTML="";
+result.textContent="No media selected.";
+analyse.disabled=true;
+download.disabled=true;
+selectedFile=null;
+});
+
+function escapeHTML(text){
+return text.replace(/[&<>"']/g,function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
+}
+</script>
+
+</body>
+</html>
